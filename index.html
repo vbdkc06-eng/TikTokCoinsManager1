@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>الموقع الخاص - شحن عملات</title>
+    
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-database.js"></script>
+
+    <script>
+        // *** هاي معلومات مشروعك الحقيقية اللي دزيتها ***
+        const firebaseConfig = {
+            apiKey: "AIzaSyC-VtU95urDSsmZj6xeZwKUk-4Gqrh-6KY",
+            authDomain: "tiktokcoinsmanage.firebaseapp.com",
+            databaseURL: "https://tiktokcoinsmanage-default-rtdb.firebaseio.com",
+            projectId: "tiktokcoinsmanage",
+            storageBucket: "tiktokcoinsmanage.firebasestorage.app",
+            messagingSenderId: "496484043645",
+            appId: "1:496484043645:web:bab05469263f6961b0da14",
+            measurementId: "G-LJ10JJMF3E"
+        };
+
+        // تهيئة التطبيق والقاعدة
+        firebase.initializeApp(firebaseConfig);
+        const database = firebase.database();
+        // هذا هو المفتاح اللي سويناه (accessCode)
+        const accessCodeRef = database.ref('accessCode'); 
+        
+        let ACCESS_CODE = "C7J"; // رمز احتياطي (راح يتحدث من Firebase)
+
+        // 3. دالة جلب الرمز من قاعدة البيانات (تشتغل دائماً)
+        // هاي الدالة تخلي الرمز يتحدث عند كل المستخدمين اللي فاتحين الموقع
+        accessCodeRef.on('value', (snapshot) => {
+            const newCode = snapshot.val();
+            if (newCode) {
+                ACCESS_CODE = String(newCode);
+                console.log("تم تحديث الرمز من Firebase: " + ACCESS_CODE);
+                
+                // تحديث الرمز المعروض بلوحة المدير
+                const currentCodeDisplay = document.getElementById('current-code-display');
+                if (currentCodeDisplay) {
+                     currentCodeDisplay.textContent = ACCESS_CODE;
+                }
+            }
+        });
+    </script>
+
+    <style>
+        /* -------------------------------------- */
+        /* CSS للصفحة بالكامل (مختصرة لغرض الإجابة، يرجى استخدام الـCSS الكاملة من إجابة سابقة) */
+        /* -------------------------------------- */
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f0f2f5;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            text-align: center;
+            flex-direction: column;
+        }
+
+        #login-page {
+            /* ... ستايلات صفحة القفل ... */
+            background-image: url('https://picsum.photos/1920/1080?random=15');
+            background-size: cover;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .login-box {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 30px 40px;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+            width: 90%;
+            max-width: 400px;
+        }
+        
+        #code-input {
+            width: 100%;
+            padding: 12px 15px;
+            margin-bottom: 15px;
+            border: 2px solid #ccc;
+            border-radius: 8px;
+            box-sizing: border-box;
+            font-size: 20px;
+            text-align: center;
+            direction: ltr; 
+        }
+
+        #login-button {
+            width: 100%;
+            background-color: #ff3e6c; 
+            color: white;
+            padding: 14px 20px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 18px;
+        }
+
+        #error-message {
+            color: red; 
+            font-size: 16px;
+            font-weight: bold;
+            height: 20px;
+            margin-top: 10px;
+        }
+
+        #coins-page {
+            width: 100%;
+            display: none;
+        }
+        
+        .container {
+            max-width: 550px;
+            margin: 0 auto;
+            background-color: white;
+            padding: 0 15px; 
+            min-height: 100vh;
+            padding-bottom: 90px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.05);
+            text-align: right;
+        }
+
+        .manager-menu-button {
+            font-size: 24px;
+            cursor: pointer;
+            padding: 0 5px;
+            margin-right: 10px;
+        }
+        
+        #managerModal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.7);
+            display: none; 
+            justify-content: center;
+            align-items: center;
+            z-index: 10000;
+        }
+        
+        .manager-content {
+            background-color: white;
+            padding: 30px;
+            border-radius: 10px;
+            width: 90%;
+            max-width: 350px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+            text-align: right;
+        }
+
+        .manager-content button {
+            width: 100%;
+            padding: 12px;
+            background-color: #ff3e6c;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            margin-top: 15px;
+            font-size: 16px;
+        }
+
+        #admin-panel {
+             display: none; 
+        }
+        
+        #admin-panel input {
+            width: 100%;
+            padding: 10px;
+            margin: 8px 0;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            box-sizing: border-box;
+            text-align: right;
+        }
+        /* ... باقي ستايلات المدير والأزرار ... */
+        .top-bar { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid #eee; }
+        .coins-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; text-align: center; margin-top: 20px; }
+        .coin-option { border: 1px solid #ddd; padding: 10px 5px; border-radius: 6px; cursor: pointer; }
+        .coin-option.selected { border: 2px solid #ff3e6c; background-color: #ffe0e6; }
+        .buy-button-container { position: fixed; bottom: 0; left: 0; right: 0; background-color: white; padding: 10px 15px; box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.1); z-index: 10; }
+        .buy-button { width: 90%; max-width: 400px; background-color: #ff3e6c; color: white; padding: 15px 20px; border: none; border-radius: 8px; font-size: 16px; font-weight: bold; margin: 0 auto; }
+        /* ... إلخ ... */
+
+
+    </style>
+</head>
+<body>
+
+    <div id="login-page">
+        <div class="login-box">
+            <h2>ادخل الرمز للموقع</h2>
+            <input type="password" id="code-input" placeholder="أربع أرقام" maxlength="4" autofocus>
+            <button id="login-button" onclick="checkCode()">دخول</button>
+            <p id="error-message"></p>
+        </div>
+    </div>
+    
+    <div id="coins-page">
+        <div class="container">
+            <div class="top-bar">
+                 <div class="left-icons">
+                    <span class="manager-menu-button" onclick="openManagerModal()">&#9776;</span>
+                    <span>&#x2715;</span>
+                </div>
+                <div class="title">شراء عملات TikTok</div>
+                <div class="icons"><span>&#x270E;</span></div>
+            </div>
+            
+            <h2 class="section-title">احصل على عملات</h2>
+            <input type="text" id="tiktok-username-input" class="tiktok-id-input" placeholder="أدخل معرف التيك توك" value="TPG_10">
+            <div class="coins-grid">
+                <div class="coin-option selected" data-coins="30" data-price="0.31">
+                    <span class="amount"> 30 </span>
+                    <span class="price">US$0.31</span>
+                </div>
+                <div class="coin-option" data-coins="70" data-price="0.73"> ... </div>
+                <div class="coin-option" data-coins="100" data-price="1.05"> ... </div>
+                <div class="coin-option custom-option" id="custom-coin-option" data-coins="2500000" data-price="26250.00"> ... </div>
+            </div>
+
+        </div>
+        <div class="buy-button-container">
+            <button class="buy-button" id="final-buy-button" onclick="processPurchase()">
+                 الشراء مقابل <span id="final-price">US$0.31</span>
+            </button>
+        </div>
+    </div>
+
+    <div id="managerModal">
+        <div class="manager-content">
+            <h3>لوحة إدارة الرمز السري</h3>
+            
+            <div id="admin-login">
+                <input type="text" id="admin-email" placeholder="البريد الإلكتروني (Tpg_43)" value="Tpg_43" dir="ltr">
+                <input type="password" id="admin-password" placeholder="كلمة المرور (Tpg_42)" value="Tpg_42" dir="ltr">
+                <div id="admin-status" style="color: red;"></div>
+                <button onclick="checkAdminLogin()">تسجيل دخول المدير</button>
+            </div>
+
+            <div id="admin-panel">
+                <label for="new-code">الرمز الحالي (للمستخدمين): <span id="current-code-display" style="font-weight: bold; color: #ff3e6c;">1155</span></label>
+                <input type="text" id="new-code" placeholder="أدخل الرمز السري الجديد (4 أرقام)" maxlength="4" dir="ltr">
+                <button onclick="changeAccessCode()">حفظ الرمز الجديد (لكل العالم)</button>
+                <button style="background-color: #555; margin-top: 10px;" onclick="closeManagerModal()">إغلاق</button>
+            </div>
+            
+        </div>
+    </div>
+
+    <script>
+        // متغيرات المدير الثابتة
+        const ADMIN_EMAIL = "Tpg_43";
+        const ADMIN_PASS = "Tpg_42";
+        
+        // ... (هنا باقي متغيرات العناصر مثل codeInput, loginPage, coinsPage, إلخ) ...
+        const codeInput = document.getElementById('code-input');
+        const errorMessage = document.getElementById('error-message');
+        const loginPage = document.getElementById('login-page');
+        const coinsPage = document.getElementById('coins-page');
+        const managerModal = document.getElementById('managerModal');
+        const adminLoginDiv = document.getElementById('admin-login');
+        const adminPanelDiv = document.getElementById('admin-panel');
+        const adminEmailInput = document.getElementById('admin-email');
+        const adminPasswordInput = document.getElementById('admin-password');
+        const adminStatus = document.getElementById('admin-status');
+        const newCodeInput = document.getElementById('new-code');
+        const currentCodeDisplay = document.getElementById('current-code-display');
+        
+        // A. وظيفة صفحة القفل
+        function checkCode() {
+            if (codeInput.value === ACCESS_CODE) {
+                loginPage.style.display = 'none';
+                coinsPage.style.display = 'block';
+                // ... (باقي كود الدخول) ...
+            } else {
+                errorMessage.textContent = 'الرمز خطأ، حاول مجددًا.';
+                // ... (باقي كود الخطأ) ...
+            }
+        }
+        
+        // ... (باقي وظائف صفحة العملات مثل openModal, processPurchase, إلخ) ...
+
+        // D. وظائف لوحة المدير (الآن تتصل بقاعدة بيانات Firebase)
+        function openManagerModal() {
+            managerModal.style.display = 'flex';
+            adminLoginDiv.style.display = 'block';
+            adminPanelDiv.style.display = 'none';
+            adminStatus.textContent = '';
+            currentCodeDisplay.textContent = ACCESS_CODE;
+        }
+
+        function closeManagerModal() {
+            managerModal.style.display = 'none';
+        }
+        
+        function checkAdminLogin() {
+            const email = adminEmailInput.value.trim();
+            const password = adminPasswordInput.value.trim();
+            
+            if (email === ADMIN_EMAIL && password === ADMIN_PASS) {
+                // ... (كود نجاح تسجيل الدخول) ...
+                setTimeout(() => {
+                    adminLoginDiv.style.display = 'none';
+                    adminPanelDiv.style.display = 'block';
+                    currentCodeDisplay.textContent = ACCESS_CODE;
+                    newCodeInput.value = '';
+                }, 1000);
+                
+            } else {
+                // ... (كود فشل تسجيل الدخول) ...
+            }
+        }
+        
+        // 🚨 وظيفة تغيير الرمز وحفظه في Firebase (الأهم)
+        function changeAccessCode() {
+            const newCode = newCodeInput.value.trim();
+            
+            if (!/^\d{4}$/.test(newCode)) { 
+                alert("الرمز الجديد لازم يكون 4 أرقام بس.");
+                return;
+            }
+            
+            // إرسال الرمز الجديد لقاعدة بيانات Firebase
+            accessCodeRef.set(newCode).then(() => {
+                adminStatus.style.color = 'green';
+                adminStatus.textContent = '🎉 تم حفظ الرمز بنجاح! الرمز الجديد: ' + newCode + ' (للكل).';
+            
+                // إغلاق اللوحة بعد فترة
+                setTimeout(() => {
+                    closeManagerModal();
+                    if (coinsPage.style.display !== 'none') {
+                        // ... (كود تسجيل الخروج الإجباري بعد التغيير) ...
+                    }
+                }, 2000);
+                
+            }).catch((error) => {
+                adminStatus.style.color = 'red';
+                adminStatus.textContent = 'خطأ في الحفظ: ' + error.message;
+            });
+        }
+
+        // إعدادات البداية
+        document.addEventListener('DOMContentLoaded', () => {
+             // ... (باقي كود تهيئة العناصر) ...
+        });
+
+    </script>
+</body>
+</html>
